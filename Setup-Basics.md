@@ -56,6 +56,7 @@ sed -i "/^PKGEXT/c\PKGEXT='.pkg.tar.xz'" /etc/makepkg.conf
 ```
 
 # Setup environment variables
+```
 echo "# Global environment variables - This file is parsed by pam_env module" > /etc/environment
 echo "BROWSER=\"/usr/bin/firefox -private-window\"" >> /etc/environment
 echo "EDITOR=/usr/bin/nano" >> /etc/environment
@@ -123,6 +124,7 @@ chmod a+rx /etc/udev/rules.d/99-udisks2.rules
 sed -i 's/deadline/noop/g' /etc/udev/rules.d/60-schedulers.rules
 sed -i 's/cfq/noop/g' /etc/udev/rules.d/60-schedulers.rules
 echo "" >> /etc/udev/rules.d/60-schedulers.rules
+```
 
 # Configure mkinitcpio (Intel graphics)
 ```
