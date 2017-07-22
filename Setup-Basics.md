@@ -78,7 +78,7 @@ echo "" >> /etc/environment
 ```shell-script
 cd /usr/share/i18n/locales/
 echo "" > en_GB
-# TODO: wget here
+wget -q -O - https://raw.githubusercontent.com/wiki/craigacgomez/my_archlinux_pkgbuilds/Custom-en_GB-locale-for-US.md | sed 's/```//g' | tee /usr/share/i18n/locales/en_GB
 localedef -i en_GB -f UTF-8 en_GB.UTF-8 -c
 echo "#locale-gen - generates localisation files from templates" > /etc/locale.gen
 echo "en_GB.UTF-8 UTF-8" >> /etc/locale.gen
@@ -198,13 +198,34 @@ systemctl enable gdm.services
 ```
 
 # Apply custom fontconfig
-`# TODO: wget here`
+```shell-script
+wget -q -O - https://raw.githubusercontent.com/wiki/craigacgomez/my_archlinux_pkgbuilds/Custom-fontconfig.md | sed 's/```xml//g' | sed 's/```//g' | tee /etc/fonts/local.conf
+```
 
 # Customise bash environment
-` TODO: wget here`
+```shell-script
+wget -q -O - https://raw.githubusercontent.com/wiki/craigacgomez/my_archlinux_pkgbuilds/Custom-BashRC.md | sed 's/```shell-script//g' | sed 's/```//g' | tee /root/.bashrc
+wget -q -O - https://raw.githubusercontent.com/wiki/craigacgomez/my_archlinux_pkgbuilds/Custom-BashRC.md | sed 's/```shell-script//g' | sed 's/```//g' | tee /home/cgomez/.bashrc
+
+echo "clear" >> /root/.bash_logout
+echo "reset" >> /root/.bash_logout
+
+echo "clear" >> /home/cgomez/.bash_logout
+echo "reset" >> /home/cgomez/.bash_logout
+
+echo "set show-all-if-unmodified on" >> /etc/inputrc
+echo "" >> /etc/inputrc
+echo "# History completion" >> /etc/inputrc
+echo '"\e[A":history-search-backward' >> /etc/inputrc
+echo '"\e[B":history-search-forward' >> /etc/inputrc
+```
 
 # Update mirrors
-` TODO: wget here`
+```shell-script
+wget -q -O - https://raw.githubusercontent.com/wiki/craigacgomez/my_archlinux_pkgbuilds/Script-to-update-Arch-and-Antergos-mirrors.md | sed 's/```shell-script//g' | sed 's/```//g' | tee /usr/local/bin/update-mirrors
+chmod a+rx /usr/local/bin/update-mirrors
+update-mirrors
+```
 
 # Exit chroot and reboot
 ```shell-script
