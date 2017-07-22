@@ -1,7 +1,7 @@
 # Disable EXT4 journaling
-`tune2fs -o journal_data_writeback /dev/mapper/system`
-`tune2fs -O ^has_journal /dev/mapper/system`
-`e2fsck -f /dev/mapper/system`
+`tune2fs -o journal_data_writeback /dev/mapper/system
+tune2fs -O ^has_journal /dev/mapper/system
+e2fsck -f /dev/mapper/system`
 
 `tune2fs -o journal_data_writeback /dev/mapper/data`
 `tune2fs -O ^has_journal /dev/mapper/data`
