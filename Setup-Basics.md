@@ -1,18 +1,18 @@
 # Disable EXT4 journaling
-```
+```shell-script
 tune2fs -o journal_data_writeback /dev/mapper/system
 tune2fs -O ^has_journal /dev/mapper/system
 e2fsck -f /dev/mapper/system
 ```
 
-```
+```shell-script
 tune2fs -o journal_data_writeback /dev/mapper/data
 tune2fs -O ^has_journal /dev/mapper/data
 e2fsck -f /dev/mapper/data
 ```
 
 # Enter chroot environment
-```
+```shell-script
 mkdir /mnt/arch
 mount /dev/mapper/system /mnt/arch
 mount /dev/mapper/data /mnt/arch/data
@@ -21,14 +21,14 @@ arch-chroot /mnt/arch
 ```
 
 # Add LUKS keyfile for the secondary partition (change sdb1 if required)
-```
+```shell-script
 dd bs=512 count=4 if=/dev/urandom of=/etc/lukskeyfile
 chmod 600 /etc/lukskeyfile
 cryptsetup luksAddKey /dev/sdb1 /etc/lukskeyfile
 ```
 
 # Setup crypttab mappings (change sdb1 if required)
-```
+```shell-script
 echo "# crypttab: mappings for encrypted partitions" > /etc/crypttab
 echo "# <name>       <device>                                                   <password>              <options>" >> /etc/crypttab
 echo "data           /dev/disk/by-uuid/`blkid -s UUID -o value /dev/sdb1`     /etc/lukskeyfile        luks,allow-discards" >> /etc/crypttab
@@ -36,7 +36,7 @@ echo "" >> /etc/crypttab
 ```
 
 # Setup all fstab mount points (change sda1 if required)
-```
+```shell-script
 echo "# /etc/fstab: static file system information." > /etc/fstab
 echo "# <file system>          <mount point>   <type>  <options>                       <dump>  <pass>" >> /etc/fstab
 echo "UUID=`blkid -s UUID -o value /dev/sda1`           /boot           vfat    defaults,rw,noatime,discard     0       0" >> /etc/fstab
@@ -47,7 +47,7 @@ echo "" >> /etc/fstab
 ```
 
 # Optimise makepkg configurations
-```
+```shell-script
 sed -i '/^CFLAGS/c\CFLAGS="-march=native -O2 -pipe -fstack-protector-strong"' /etc/makepkg.conf
 sed -i '/^CXXFLAGS/c\CXXFLAGS=\"${CFLAGS}\"' /etc/makepkg.conf
 sed -i '/^#MAKEFLAGS/c\MAKEFLAGS="-j4"' /etc/makepkg.conf
@@ -56,7 +56,7 @@ sed -i "/^PKGEXT/c\PKGEXT='.pkg.tar.xz'" /etc/makepkg.conf
 ```
 
 # Setup environment variables
-```
+```shell-script
 echo "# Global environment variables - This file is parsed by pam_env module" > /etc/environment
 echo "BROWSER=\"/usr/bin/firefox -private-window\"" >> /etc/environment
 echo "EDITOR=/usr/bin/nano" >> /etc/environment
@@ -75,7 +75,7 @@ echo "" >> /etc/environment
 ```
 
 # Customise en_GB locale
-```
+```shell-script
 cd /usr/share/i18n/locales/
 echo "" > en_GB
 # TODO: wget here
@@ -104,7 +104,7 @@ echo "" >> /etc/locale.conf
 ```
 
 # Set up Android (Google) udev rules
-```
+```shell-script
 echo "SUBSYSTEM==\"usb\", ATTR{idVendor}==\"18d1\", MODE=\"0660\", GROUP=\"adbusers\"" > /etc/udev/rules.d/51-android.rules
 echo "SUBSYSTEM==\"usb\", ATTR{idVendor}==\"18d1\", ATTR{idProduct}==\"4ee2\", SYMLINK+=\"android_adb\"" >> /etc/udev/rules.d/51-android.rules
 echo "SUBSYSTEM==\"usb\", ATTR{idVendor}==\"18d1\", ATTR{idProduct}==\"d00d\", SYMLINK+=\"android_fastboot\"" >> /etc/udev/rules.d/51-android.rules
@@ -113,21 +113,21 @@ chmod a+rx /etc/udev/rules.d/51-android.rules
 ```
 
 # Set up shared storage udisks udev rules
-```
+```shell-script
 echo "ENV{ID_FS_USAGE}==\"filesystem|other|crypto\", ENV{UDISKS_FILESYSTEM_SHARED}=\"1\"" > /etc/udev/rules.d/99-udisks2.rules
 echo "" >> /etc/udev/rules.d/99-udisks2.rules
 chmod a+rx /etc/udev/rules.d/99-udisks2.rules
 ```
 
 # Use noop I/O scheduler
-```
+```shell-script
 sed -i 's/deadline/noop/g' /etc/udev/rules.d/60-schedulers.rules
 sed -i 's/cfq/noop/g' /etc/udev/rules.d/60-schedulers.rules
 echo "" >> /etc/udev/rules.d/60-schedulers.rules
 ```
 
 # Configure mkinitcpio (Intel graphics)
-```
+```shell-script
 echo "# vim:set ft=sh" > /etc/mkinitcpio.conf
 echo "MODULES=\"dm_mod dm_crypt intel_agp i915 ext4 aes_x86_64 sha256 sha512\"" >> /etc/mkinitcpio.conf
 echo "" >> /etc/mkinitcpio.conf
@@ -149,7 +149,7 @@ echo "" >> /etc/mkinitcpio.conf
 ```
 
 # Configure mkinitcpio (Nvidia graphics)
-```
+```shell-script
 echo "# vim:set ft=sh" > /etc/mkinitcpio.conf
 echo "MODULES=\"dm_mod dm_crypt nvidia nvidia_modeset nvidia_uvm nvidia_drm ext4 aes_x86_64 sha256 sha512\"" >> /etc/mkinitcpio.conf
 echo "" >> /etc/mkinitcpio.conf
@@ -171,7 +171,7 @@ echo "" >> /etc/mkinitcpio.conf
 ```
 
 # Install Linux-ck kernel
-```
+```shell-script
 echo "" >> /etc/pacman.conf
 echo "[repo-ck]" >> /etc/pacman.conf
 echo "Server = http://repo-ck.com/\$arch" >> /etc/pacman.conf
@@ -189,7 +189,7 @@ pacman -S linux-ck-$MARCH linux-ck-$MARCH-headers
 ```
 
 # Use GDM greeter instead of lightdm
-```
+```shell-script
 systemctl disable lightdm.service
 pacman -R lightdm-webkit2-greeter lightdm light-locker light-locker-settings gnome-shell-extension-status-menu-buttons xscreensaver
 rm -rf /etc/lightdm
@@ -207,7 +207,7 @@ systemctl enable gdm.services
 ` TODO: wget here`
 
 # Exit chroot and reboot
-```
+```shell-script
 exit
 reboot
 ```
