@@ -170,22 +170,10 @@ echo "COMPRESSION_OPTIONS=\"\"" >> /etc/mkinitcpio.conf
 echo "" >> /etc/mkinitcpio.conf
 ```
 
-# Install Linux-ck kernel
+# Install Linux-zen kernel
 ```shell-script
-echo "" >> /etc/pacman.conf
-echo "[repo-ck]" >> /etc/pacman.conf
-echo "Server = http://repo-ck.com/\$arch" >> /etc/pacman.conf
-echo "Server = http://repo-ck.com/\$arch" >> /etc/pacman.conf
-echo "Server = http://repo-ck.com/\$arch" >> /etc/pacman.conf
-echo "Server = http://repo-ck.com/\$arch" >> /etc/pacman.conf
-echo "Server = http://repo-ck.com/\$arch" >> /etc/pacman.conf
-echo "" >> /etc/pacman.conf
-pacman-key -r 5EE46C4C && pacman-key --lsign-key 5EE46C4C
-pacman -Syy
-MARCH=$(gcc -march=native -Q --help=target | grep march | cut -d "=" -f 2 | tr -d '[:space:]')
-rm -f help-dummy.o
 pacman -R linux
-pacman -S linux-ck-$MARCH linux-ck-$MARCH-headers
+pacman -S linux-zen linux-zen-headers
 ```
 
 # Use GDM greeter instead of lightdm
@@ -194,7 +182,7 @@ systemctl disable lightdm.service
 pacman -R lightdm-webkit2-greeter lightdm light-locker light-locker-settings gnome-shell-extension-status-menu-buttons xscreensaver
 rm -rf /etc/lightdm
 pacman -S gdm
-systemctl enable gdm.services
+systemctl enable gdm.service
 ```
 
 # Apply custom fontconfig
@@ -213,6 +201,7 @@ echo "reset" >> /root/.bash_logout
 echo "clear" >> /home/cgomez/.bash_logout
 echo "reset" >> /home/cgomez/.bash_logout
 
+echo "" >> /etc/inputrc
 echo "set show-all-if-unmodified on" >> /etc/inputrc
 echo "" >> /etc/inputrc
 echo "# History completion" >> /etc/inputrc
